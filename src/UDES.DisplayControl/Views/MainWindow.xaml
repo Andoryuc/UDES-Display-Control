@@ -1,0 +1,1503 @@
+<Window x:Class="UDES.DisplayControl.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:services="clr-namespace:UDES.DisplayControl.Services"
+        Title="UDES DISPLAY CONTROL | Sistema de Gestión de Pantalla Institucional"
+        Width="920"
+        Height="680"
+        MinWidth="540"
+        MinHeight="420"
+        FontFamily="Open Sans, Segoe UI"
+        WindowStartupLocation="Manual"
+        Background="#F8FAFC"
+        AllowDrop="True"
+        Loaded="Window_Loaded"
+        DragOver="Window_DragOver"
+        Drop="Window_Drop"
+        Closing="Window_Closing">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="InstitutionalButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.90"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.80"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.50"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RowActionButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="7,3.5"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="BtnBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.88"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Opacity" Value="0.75"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 1. ENCABEZADO SUPERIOR INSTITUCIONAL UDES (COMPACTO PARA 540+ PX) -->
+        <Border Grid.Row="0"
+                Background="#014C97"
+                BorderBrush="#CEA284"
+                BorderThickness="0,0,0,2.5"
+                Padding="12,7">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image x:Name="ImgHeaderLogo"
+                           Grid.Column="0"
+                           Height="30"
+                           Stretch="Uniform"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           VerticalAlignment="Center"/>
+
+                    <Grid Grid.Column="2" VerticalAlignment="Center">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="UDES DISPLAY CONTROL | Sistema de Pantalla Institucional"
+                                   FontSize="14"
+                                   FontWeight="Bold"
+                                   Foreground="#FFFFFF"
+                                   TextTrimming="CharacterEllipsis"/>
+
+                        <Grid Grid.Row="1" Margin="0,3,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border x:Name="StatusBadgeBorder"
+                                    Grid.Column="0"
+                                    Background="#0B2545"
+                                    BorderBrush="#CEA284"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="7,2"
+                                    VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtLiveStatus"
+                                           Text="TRANSMITIENDO EN VIVO"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="#FFFFFF"/>
+                            </Border>
+
+                            <TextBlock x:Name="TxtCurrentPlaying"
+                                       Grid.Column="2"
+                                       Text="Reproduciendo: —"
+                                       FontSize="11.5"
+                                       Foreground="#E2E8F0"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+                <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,5,0,0" VerticalAlignment="Center">
+                    <Button x:Name="BtnScreenArea"
+                            Style="{StaticResource InstitutionalButtonStyle}"
+                            Background="#FFFFFF"
+                            Foreground="#014C97"
+                            BorderBrush="#CEA284"
+                            Margin="0,2,6,2"
+                            Click="BtnScreenArea_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M1,2 L11,2 L11,9 L1,9 Z M2,3 L2,8 L10,8 L10,3 Z M4,11 L8,11 M6,9 L6,11"
+                                  Width="11" Height="11" Stretch="Uniform" Stroke="#014C97" StrokeThickness="1.3" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Área de Pantalla" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnSettings"
+                            Style="{StaticResource InstitutionalButtonStyle}"
+                            Background="#FFFFFF"
+                            Foreground="#014C97"
+                            BorderBrush="#CEA284"
+                            Margin="0,2,6,2"
+                            Click="BtnSettings_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M6,1 L7,1 L7.4,2.6 A3.8,3.8 0 0 1 8.6,3.1 L10,2.2 L10.8,3 L9.9,4.4 A3.8,3.8 0 0 1 10.4,5.6 L12,6 L12,7 L10.4,7.4 A3.8,3.8 0 0 1 9.9,8.6 L10.8,10 L10,10.8 L8.6,9.9 A3.8,3.8 0 0 1 7.4,10.4 L7,12 L6,12 L5.6,10.4 A3.8,3.8 0 0 1 4.4,9.9 L3,10.8 L2.2,10 L3.1,8.6 A3.8,3.8 0 0 1 2.6,7.4 L1,7 L1,6 L2.6,5.6 A3.8,3.8 0 0 1 3.1,4.4 L2.2,3 L3,2.2 L4.4,3.1 A3.8,3.8 0 0 1 5.6,2.6 Z M6.5,4.8 A1.7,1.7 0 1 0 6.5,8.2 A1.7,1.7 0 1 0 6.5,4.8 Z"
+                                  Width="11" Height="11" Stretch="Uniform" Fill="#014C97" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Configuración" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnConfigurePauseBg"
+                            Style="{StaticResource InstitutionalButtonStyle}"
+                            Background="#FFFFFF"
+                            Foreground="#014C97"
+                            BorderBrush="#CEA284"
+                            Margin="0,2,6,2"
+                            Click="BtnConfigurePauseBg_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M1,2 L11,2 L11,10 L1,10 Z M2,3 L2,9 L10,9 L10,3 Z M3,8 L5.5,5.2 L7.5,7.2 L8.8,6 L10,8 Z"
+                                  Width="11" Height="11" Stretch="Uniform" Fill="#014C97" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Fondo de Pausa" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnUserManual"
+                            Style="{StaticResource InstitutionalButtonStyle}"
+                            Background="#FFFFFF"
+                            Foreground="#014C97"
+                            BorderBrush="#CEA284"
+                            Margin="0,2,6,2"
+                            Click="BtnUserManual_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M2,1 L9,1 L11,3 L11,11 L2,11 Z M4,4 L9,4 L9,5 L4,5 Z M4,6.5 L9,6.5 L9,7.5 L4,7.5 Z M4,9 L7.5,9 L7.5,10 L4,10 Z"
+                                  Width="11" Height="11" Stretch="Uniform" Fill="#014C97" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Manual de Uso" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button x:Name="BtnExitSystem"
+                            Style="{StaticResource InstitutionalButtonStyle}"
+                            Background="#991B1B"
+                            Foreground="#FFFFFF"
+                            BorderBrush="#991B1B"
+                            Margin="0,2,0,2"
+                            Click="BtnExitSystem_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M2,2 L10,10 M10,2 L2,10"
+                                  Width="9" Height="9" Stretch="Uniform" Stroke="#FFFFFF" StrokeThickness="2" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Salir del Sistema" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <!-- 2. BARRA DE ACCIONES PRINCIPALES -->
+        <Border Grid.Row="1"
+                Margin="10,6,10,4"
+                Background="#FFFFFF"
+                CornerRadius="6"
+                BorderBrush="#CBD5E1"
+                BorderThickness="1"
+                Padding="8,4">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="BtnAddMedia"
+                        Style="{StaticResource InstitutionalButtonStyle}"
+                        Background="#014C97"
+                        Foreground="#FFFFFF"
+                        BorderBrush="#014C97"
+                        Margin="0,2,6,2"
+                        Click="BtnAddMedia_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M6,1 L6,11 M1,6 L11,6"
+                              Width="11" Height="11" Stretch="Uniform" Stroke="#FFFFFF" StrokeThickness="2" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Agregar Archivos" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="BtnTogglePause"
+                        Style="{StaticResource InstitutionalButtonStyle}"
+                        Content="Pausar Transmisión"
+                        Background="#0B2545"
+                        Foreground="#FFFFFF"
+                        BorderBrush="#CEA284"
+                        Margin="0,2,6,2"
+                        Click="BtnTogglePause_Click"/>
+
+                <Button x:Name="BtnSkipPrevTop"
+                        Style="{StaticResource InstitutionalButtonStyle}"
+                        Content="Anterior"
+                        Background="#FFFFFF"
+                        Foreground="#0F172A"
+                        BorderBrush="#CBD5E1"
+                        Margin="0,2,5,2"
+                        Click="BtnPrevious_Click"/>
+
+                <Button x:Name="BtnSkipNext"
+                        Style="{StaticResource InstitutionalButtonStyle}"
+                        Content="Siguiente"
+                        Background="#FFFFFF"
+                        Foreground="#0F172A"
+                        BorderBrush="#CBD5E1"
+                        Margin="0,2,6,2"
+                        Click="BtnSkipNext_Click"/>
+
+                <Button x:Name="BtnCaptureProgram"
+                        Style="{StaticResource InstitutionalButtonStyle}"
+                        Background="#014C97"
+                        Foreground="#FFFFFF"
+                        BorderBrush="#014C97"
+                        Margin="0,2,6,2"
+                        Click="BtnCaptureProgram_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M1,2 L11,2 L11,9 L1,9 Z M4,11 L8,11 M6,9 L6,11"
+                              Width="11" Height="11" Stretch="Uniform" Stroke="#FFFFFF" StrokeThickness="1.5" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Transmitir Programa Abierto" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="BtnSavedShortcuts"
+                        Style="{StaticResource InstitutionalButtonStyle}"
+                        Content="Accesos Guardados"
+                        Background="#FFFFFF"
+                        Foreground="#014C97"
+                        BorderBrush="#CEA284"
+                        BorderThickness="1.5"
+                        Margin="0,2,6,2"
+                        Click="BtnSavedShortcuts_Click"/>
+
+                <Button x:Name="BtnStopExternalCapture"
+                        Style="{StaticResource InstitutionalButtonStyle}"
+                        Content="Detener Transmisión Externa"
+                        Background="#991B1B"
+                        Foreground="#FFFFFF"
+                        BorderBrush="#991B1B"
+                        Margin="0,2,6,2"
+                        Visibility="Collapsed"
+                        Click="BtnStopExternalCapture_Click"/>
+
+                <Button x:Name="BtnToggleCompactMode"
+                        Style="{StaticResource InstitutionalButtonStyle}"
+                        Content="Contraer Panel"
+                        Background="#FFFFFF"
+                        Foreground="#014C97"
+                        BorderBrush="#014C97"
+                        Margin="0,2,0,2"
+                        Click="BtnToggleCompactMode_Click"/>
+            </WrapPanel>
+        </Border>
+
+        <!-- 3. ZONA CENTRAL: LISTA DE REPRODUCCIÓN + VISTA PREVIA Y TELEMETRÍA EN VIVO -->
+        <Grid x:Name="MainContentGrid" Grid.Row="2" Margin="10,4,10,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="225" MinWidth="205"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Columna Izquierda: Lista de Reproducción -->
+            <Border Grid.Column="0"
+                    Background="#FFFFFF"
+                    CornerRadius="6"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    Padding="10,9">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   Text="Lista de Reproducción en Vivo"
+                                   FontSize="13.5"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"/>
+
+                        <TextBlock x:Name="TxtPauseBgInfo"
+                                   Grid.Column="1"
+                                   Text="Fondo de pausa: Pantalla Negra Pura"
+                                   FontSize="10.5"
+                                   Foreground="#475569"
+                                   TextTrimming="CharacterEllipsis"
+                                   MaxWidth="210"
+                                   VerticalAlignment="Center"
+                                   Margin="8,0,0,0"/>
+                    </Grid>
+
+                    <!-- Barra de Ajustes Globales para Toda la Lista -->
+                    <Border Grid.Row="1"
+                            Background="#F8FAFC"
+                            BorderBrush="#CBD5E1"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="8,5"
+                            Margin="0,0,0,6">
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="Ajustes Globales:"
+                                       FontWeight="Bold"
+                                       FontSize="11.5"
+                                       Foreground="#014C97"
+                                       VerticalAlignment="Center"
+                                       Margin="0,2,8,2"/>
+
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,10,2">
+                                <TextBlock Text="Espera (s):"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#0F172A"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,4,0"/>
+                                <TextBox x:Name="TxtGlobalDuration"
+                                         Width="44"
+                                         Height="25"
+                                         Text="200"
+                                         VerticalContentAlignment="Center"
+                                         HorizontalContentAlignment="Center"
+                                         FontSize="11.5"
+                                         BorderBrush="#CBD5E1"
+                                         Margin="0,0,4,0"/>
+                                <Button Content="Aplicar tiempo"
+                                        Height="25"
+                                        Padding="8,0"
+                                        Background="#FFFFFF"
+                                        Foreground="#014C97"
+                                        BorderBrush="#014C97"
+                                        BorderThickness="1"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Click="BtnApplyGlobalDuration_Click"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,2">
+                                <TextBlock Text="Encuadre:"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#0F172A"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,4,0"/>
+                                <ComboBox x:Name="CmbGlobalStretchMode"
+                                          Width="118"
+                                          Height="25"
+                                          FontSize="11.5"
+                                          VerticalContentAlignment="Center"
+                                          SelectedValuePath="Key"
+                                          DisplayMemberPath="Value"
+                                          ItemsSource="{Binding StretchModeOptions}"
+                                          Margin="0,0,4,0"/>
+                                <Button Content="Aplicar encuadre"
+                                        Height="25"
+                                        Padding="8,0"
+                                        Background="#FFFFFF"
+                                        Foreground="#014C97"
+                                        BorderBrush="#014C97"
+                                        BorderThickness="1"
+                                        FontSize="11"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Click="BtnApplyGlobalStretch_Click"/>
+                            </StackPanel>
+                        </WrapPanel>
+                    </Border>
+
+                    <!-- Barra de Acciones Masivas (Zonas / Eliminación) y Panel Contextual de Selección -->
+                    <Grid Grid.Row="2" Margin="0,0,0,6">
+                        <Border x:Name="BulkActionsToolbar"
+                                Background="#F8FAFC"
+                                BorderBrush="#CBD5E1"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="8,5"
+                                Visibility="Visible">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Acciones Masivas:"
+                                               FontWeight="Bold"
+                                               FontSize="11.5"
+                                               Foreground="#014C97"
+                                               VerticalAlignment="Center"
+                                               Margin="0,2,8,2"/>
+
+                                    <Button x:Name="BtnBulkAssignZone1"
+                                            Style="{StaticResource RowActionButtonStyle}"
+                                            Content="Asignar Zona 1"
+                                            Background="#014C97"
+                                            Foreground="#FFFFFF"
+                                            BorderBrush="#014C97"
+                                            Margin="0,2,5,2"
+                                            Padding="8,4"
+                                            Visibility="{Binding IsSplitLayout, Converter={StaticResource BoolToVis}}"
+                                            Click="BtnBulkAssignZone1_Click"/>
+
+                                    <Button x:Name="BtnBulkAssignZone2"
+                                            Style="{StaticResource RowActionButtonStyle}"
+                                            Content="Asignar Zona 2"
+                                            Background="#8B5E3C"
+                                            Foreground="#FFFFFF"
+                                            BorderBrush="#8B5E3C"
+                                            Margin="0,2,5,2"
+                                            Padding="8,4"
+                                            Visibility="{Binding IsSplitLayout, Converter={StaticResource BoolToVis}}"
+                                            Click="BtnBulkAssignZone2_Click"/>
+                                </WrapPanel>
+
+                                <Button x:Name="BtnBulkDelete"
+                                        Grid.Column="1"
+                                        Style="{StaticResource RowActionButtonStyle}"
+                                        Content="Eliminar Varios"
+                                        Background="#991B1B"
+                                        Foreground="#FFFFFF"
+                                        BorderBrush="#991B1B"
+                                        Padding="10,4"
+                                        Margin="6,2,0,2"
+                                        VerticalAlignment="Center"
+                                        Click="BtnBulkDelete_Click"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="BulkSelectionPanel"
+                                Background="#EFF6FF"
+                                BorderBrush="#014C97"
+                                BorderThickness="1.5"
+                                CornerRadius="4"
+                                Padding="8,5"
+                                Visibility="Collapsed">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock x:Name="TxtBulkPrompt"
+                                           Grid.Row="0"
+                                           Text="Selecciona los archivos"
+                                           FontSize="11.5"
+                                           FontWeight="Bold"
+                                           Foreground="#0B2545"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,0,0,4"/>
+
+                                <WrapPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="BtnBulkToggleAll"
+                                            Style="{StaticResource RowActionButtonStyle}"
+                                            Content="Marcar / Desmarcar Todos"
+                                            Background="#FFFFFF"
+                                            Foreground="#014C97"
+                                            BorderBrush="#014C97"
+                                            Padding="8,4"
+                                            Margin="0,0,6,0"
+                                            Visibility="Collapsed"
+                                            Click="BtnBulkToggleAll_Click"/>
+
+                                    <Button x:Name="BtnBulkConfirm"
+                                            Style="{StaticResource RowActionButtonStyle}"
+                                            Content="Confirmar"
+                                            Background="#014C97"
+                                            Foreground="#FFFFFF"
+                                            BorderBrush="#014C97"
+                                            Padding="10,4"
+                                            Margin="0,0,6,0"
+                                            Click="BtnBulkConfirm_Click"/>
+
+                                    <Button x:Name="BtnBulkCancel"
+                                            Style="{StaticResource RowActionButtonStyle}"
+                                            Content="Cancelar"
+                                            Background="#FFFFFF"
+                                            Foreground="#475569"
+                                            BorderBrush="#CBD5E1"
+                                            Padding="8,4"
+                                            Click="BtnBulkCancel_Click"/>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Indicador Discreto de Inserción Debajo del Ítem Seleccionado -->
+                    <Border x:Name="InsertAnchorBanner"
+                            Grid.Row="3"
+                            Background="#EFF6FF"
+                            BorderBrush="#014C97"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="8,4"
+                            Margin="0,0,0,6"
+                            Visibility="Collapsed">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TxtInsertAnchorInfo"
+                                       Grid.Column="0"
+                                       Text="Los archivos nuevos se insertarán debajo de: #1"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#0B2545"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center"/>
+                            <Button x:Name="BtnClearInsertAnchor"
+                                    Grid.Column="1"
+                                    Content="✕"
+                                    FontSize="11"
+                                    FontWeight="Bold"
+                                    Padding="7,2"
+                                    Margin="8,0,0,0"
+                                    Background="#FFFFFF"
+                                    Foreground="#014C97"
+                                    BorderBrush="#014C97"
+                                    BorderThickness="1"
+                                    Cursor="Hand"
+                                    ToolTip="Limpiar selección y agregar archivos nuevos al final"
+                                    Click="BtnClearInsertAnchor_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- ListBox con Drag & Drop y Selección Múltiple -->
+                    <Grid Grid.Row="4">
+                        <ListBox x:Name="PlaylistListBox"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 HorizontalContentAlignment="Stretch"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.CanContentScroll="False"
+                                 AllowDrop="True"
+                                 PreviewMouseWheel="PlaylistListBox_PreviewMouseWheel"
+                                 PreviewMouseLeftButtonDown="PlaylistListBox_PreviewMouseLeftButtonDown"
+                                 PreviewMouseMove="PlaylistListBox_PreviewMouseMove"
+                                 PreviewMouseLeftButtonUp="PlaylistListBox_PreviewMouseLeftButtonUp"
+                                 QueryContinueDrag="PlaylistListBox_QueryContinueDrag"
+                                 DragOver="PlaylistListBox_DragOver"
+                                 DragLeave="PlaylistListBox_DragLeave"
+                                 Drop="PlaylistListBox_Drop">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,0,6"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Background" Value="Transparent"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="RowCardBorder"
+                                            Background="#F8FAFC"
+                                            BorderBrush="#CBD5E1"
+                                            BorderThickness="1"
+                                            CornerRadius="5"
+                                            Padding="8,7"
+                                            Cursor="SizeAll">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <!-- Casilla de Selección Múltiple -->
+                                            <CheckBox x:Name="BulkSelectCheckBox"
+                                                      Grid.Column="0"
+                                                      IsChecked="{Binding IsSelectedForBulkAction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                      VerticalAlignment="Center"
+                                                      Margin="0,0,8,0"
+                                                      Visibility="{Binding DataContext.IsBulkSelectionActive, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"
+                                                      Click="BulkItemCheckBox_Click">
+                                                <CheckBox.LayoutTransform>
+                                                    <ScaleTransform ScaleX="1.15" ScaleY="1.15"/>
+                                                </CheckBox.LayoutTransform>
+                                            </CheckBox>
+
+                                            <Grid Grid.Column="1">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+
+                                                <!-- Fila Superior de la Tarjeta: Agarre, Orden, Miniatura y Nombre -->
+                                                <Grid Grid.Row="0" VerticalAlignment="Center">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="54"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <!-- Agarre geométrico + Orden + Badge EN AIRE -->
+                                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+                                                        <Path Data="M2,2 H4 V4 H2 Z M7,2 H9 V4 H7 Z M2,5.5 H4 V7.5 H2 Z M7,5.5 H9 V7.5 H7 Z M2,9 H4 V11 H2 Z M7,9 H9 V11 H7 Z"
+                                                              Width="11"
+                                                              Height="11"
+                                                              Stretch="Uniform"
+                                                              Fill="#014C97"
+                                                              VerticalAlignment="Center"
+                                                              Margin="0,0,5,0"
+                                                              ToolTip="Arrastrar para reordenar"/>
+                                                        <StackPanel VerticalAlignment="Center" MinWidth="36">
+                                                            <TextBlock Text="{Binding OrderLabel}"
+                                                                       FontWeight="Bold"
+                                                                       FontSize="12.5"
+                                                                       Foreground="#014C97"/>
+                                                            <Border x:Name="InAirBadge"
+                                                                    Background="#014C97"
+                                                                    BorderBrush="#CEA284"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="3"
+                                                                    Padding="3,1"
+                                                                    Margin="0,2,0,0"
+                                                                    HorizontalAlignment="Left"
+                                                                    Visibility="Collapsed">
+                                                                <TextBlock Text="EN AIRE"
+                                                                           FontSize="8"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="#FFFFFF"/>
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </StackPanel>
+
+                                                    <!-- Miniatura 48x36 -->
+                                                    <Border Grid.Column="1"
+                                                            Width="48"
+                                                            Height="36"
+                                                            Background="#0B2545"
+                                                            BorderBrush="#CBD5E1"
+                                                            BorderThickness="1"
+                                                            CornerRadius="4"
+                                                            HorizontalAlignment="Left"
+                                                            VerticalAlignment="Center"
+                                                            ClipToBounds="True">
+                                                        <Grid>
+                                                            <Image x:Name="ThumbImage"
+                                                                   Source="{Binding ThumbnailSource}"
+                                                                   Stretch="UniformToFill"
+                                                                   RenderOptions.BitmapScalingMode="LowQuality"/>
+                                                            <Border x:Name="VideoThumbBadge"
+                                                                    Background="#0B2545"
+                                                                    Visibility="Collapsed">
+                                                                <TextBlock Text="MP4"
+                                                                           Foreground="#CEA284"
+                                                                           FontWeight="Bold"
+                                                                           FontSize="10"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </Grid>
+                                                    </Border>
+
+                                                    <!-- Nombre, Etiqueta de Tipo, Píldora de Zona y Ruta -->
+                                                    <Grid Grid.Column="2" VerticalAlignment="Center">
+                                                        <Grid.RowDefinitions>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </Grid.RowDefinitions>
+
+                                                        <Grid Grid.Row="0">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <Border Grid.Column="0"
+                                                                    CornerRadius="3"
+                                                                    Padding="4,1"
+                                                                    Margin="0,0,5,0"
+                                                                    Background="#0B2545"
+                                                                    VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding TypeBadge}"
+                                                                           FontWeight="Bold"
+                                                                           FontSize="9"
+                                                                           Foreground="#FFFFFF"/>
+                                                            </Border>
+                                                            <Border x:Name="ZonePillBadge"
+                                                                    Grid.Column="1"
+                                                                    CornerRadius="3"
+                                                                    Padding="5,1"
+                                                                    Margin="0,0,5,0"
+                                                                    Background="#014C97"
+                                                                    VerticalAlignment="Center"
+                                                                    Visibility="{Binding ShowZoneSelector, Converter={StaticResource BoolToVis}}">
+                                                                <TextBlock Text="{Binding ZoneLabel}"
+                                                                           FontWeight="Bold"
+                                                                           FontSize="9"
+                                                                           Foreground="#FFFFFF"/>
+                                                            </Border>
+                                                            <TextBlock Grid.Column="2"
+                                                                       Text="{Binding FileName}"
+                                                                       FontWeight="SemiBold"
+                                                                       FontSize="12.5"
+                                                                       Foreground="#0F172A"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       ToolTip="{Binding FilePath}"
+                                                                       VerticalAlignment="Center"/>
+                                                        </Grid>
+
+                                                        <TextBlock Grid.Row="1"
+                                                                   Text="{Binding FilePath}"
+                                                                   FontSize="10.5"
+                                                                   Foreground="#475569"
+                                                                   Margin="0,2,0,0"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   ToolTip="{Binding FilePath}"/>
+
+                                                        <TextBlock x:Name="MissingFileAlert"
+                                                                   Grid.Row="2"
+                                                                   Text="Archivo no encontrado en disco"
+                                                                   FontSize="10.5"
+                                                                   FontWeight="Bold"
+                                                                   Foreground="#991B1B"
+                                                                   Margin="0,2,0,0"
+                                                                   Visibility="Collapsed"/>
+                                                    </Grid>
+                                                </Grid>
+
+                                                <!-- Fila Media de la Tarjeta: Botones de Acción Compactos -->
+                                                <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,5,0,0">
+                                                    <Button Style="{StaticResource RowActionButtonStyle}"
+                                                            Content="Proyectar"
+                                                            ToolTip="Proyectar este elemento ahora mismo"
+                                                            Margin="0,2,4,0"
+                                                            Background="#014C97"
+                                                            Foreground="#FFFFFF"
+                                                            BorderBrush="#014C97"
+                                                            Tag="{Binding}"
+                                                            Click="BtnPlayNow_Click"/>
+
+                                                    <Button x:Name="BtnCropItem"
+                                                            Style="{StaticResource RowActionButtonStyle}"
+                                                            Content="Recortar"
+                                                            ToolTip="Recortar o ajustar zoom y posición"
+                                                            Margin="0,2,4,0"
+                                                            Background="#FFFFFF"
+                                                            Foreground="#014C97"
+                                                            BorderBrush="#014C97"
+                                                            Tag="{Binding}"
+                                                            Click="BtnCropAdjust_Click"/>
+
+                                                    <Button Style="{StaticResource RowActionButtonStyle}"
+                                                            Content="Subir"
+                                                            ToolTip="Subir posición en la lista"
+                                                            Margin="0,2,4,0"
+                                                            Background="#FFFFFF"
+                                                            Foreground="#0F172A"
+                                                            BorderBrush="#CBD5E1"
+                                                            Tag="{Binding}"
+                                                            Click="BtnMoveUp_Click"/>
+
+                                                    <Button Style="{StaticResource RowActionButtonStyle}"
+                                                            Content="Bajar"
+                                                            ToolTip="Bajar posición en la lista"
+                                                            Margin="0,2,4,0"
+                                                            Background="#FFFFFF"
+                                                            Foreground="#0F172A"
+                                                            BorderBrush="#CBD5E1"
+                                                            Tag="{Binding}"
+                                                            Click="BtnMoveDown_Click"/>
+
+                                                    <Button Style="{StaticResource RowActionButtonStyle}"
+                                                            Content="Eliminar"
+                                                            ToolTip="Eliminar elemento de la lista"
+                                                            Margin="0,2,0,0"
+                                                            Background="#991B1B"
+                                                            Foreground="#FFFFFF"
+                                                            BorderBrush="#991B1B"
+                                                            Tag="{Binding}"
+                                                            Click="BtnDelete_Click"/>
+                                                </WrapPanel>
+
+                                                <!-- Fila Inferior de la Tarjeta: Parámetros de Exposición, Transición y Encuadre -->
+                                                <Border Grid.Row="2"
+                                                        Background="#FFFFFF"
+                                                        BorderBrush="#E2E8F0"
+                                                        BorderThickness="1"
+                                                        CornerRadius="4"
+                                                        Padding="7,4"
+                                                        Margin="0,5,0,0">
+                                                    <WrapPanel VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,1,10,1">
+                                                            <TextBlock Text="Espera:"
+                                                                       FontSize="11"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="#475569"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="0,0,4,0"/>
+                                                            <TextBox Text="{Binding DurationSeconds, UpdateSourceTrigger=PropertyChanged}"
+                                                                     Width="44"
+                                                                     Height="23"
+                                                                     VerticalContentAlignment="Center"
+                                                                     HorizontalContentAlignment="Center"
+                                                                     FontSize="11"
+                                                                     BorderBrush="#CBD5E1"
+                                                                     IsEnabled="{Binding IsImage}"
+                                                                     LostFocus="DurationTextBox_LostFocus"
+                                                                     KeyDown="DurationTextBox_KeyDown"/>
+                                                            <TextBlock Text="s"
+                                                                       FontSize="10.5"
+                                                                       Foreground="#475569"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="2,0,0,0"/>
+                                                        </StackPanel>
+
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,1,10,1">
+                                                            <TextBlock Text="Transición:"
+                                                                       FontSize="11"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="#475569"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="0,0,4,0"/>
+                                                            <ComboBox Width="140"
+                                                                      Height="23"
+                                                                      FontSize="11"
+                                                                      VerticalContentAlignment="Center"
+                                                                      SelectedItem="{Binding TransitionType, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                      ItemsSource="{Binding DataContext.TransitionOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                      IsEnabled="{Binding IsImage}"
+                                                                      SelectionChanged="TransitionComboBox_SelectionChanged"/>
+                                                        </StackPanel>
+
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,1,0,1">
+                                                            <TextBlock Text="Encuadre:"
+                                                                       FontSize="11"
+                                                                       FontWeight="SemiBold"
+                                                                       Foreground="#475569"
+                                                                       VerticalAlignment="Center"
+                                                                       Margin="0,0,4,0"/>
+                                                            <ComboBox Width="118"
+                                                                      Height="23"
+                                                                      FontSize="11"
+                                                                      VerticalContentAlignment="Center"
+                                                                      SelectedValuePath="Key"
+                                                                      DisplayMemberPath="Value"
+                                                                      SelectedValue="{Binding StretchMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                      ItemsSource="{Binding DataContext.StretchModeOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                      SelectionChanged="StretchModeComboBox_SelectionChanged"/>
+                                                        </StackPanel>
+                                                    </WrapPanel>
+                                                </Border>
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsZone2}" Value="True">
+                                            <Setter TargetName="ZonePillBadge" Property="Background" Value="#8B5E3C"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding IsCurrentlyPlaying}" Value="True">
+                                            <Setter TargetName="RowCardBorder" Property="Background" Value="#FFFFFF"/>
+                                            <Setter TargetName="RowCardBorder" Property="BorderBrush" Value="#014C97"/>
+                                            <Setter TargetName="RowCardBorder" Property="BorderThickness" Value="2"/>
+                                            <Setter TargetName="InAirBadge" Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding IsInsertAnchorSelected}" Value="True">
+                                            <Setter TargetName="RowCardBorder" Property="Background" Value="#EFF6FF"/>
+                                            <Setter TargetName="RowCardBorder" Property="BorderBrush" Value="#014C97"/>
+                                            <Setter TargetName="RowCardBorder" Property="BorderThickness" Value="2"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding IsVideo}" Value="True">
+                                            <Setter TargetName="VideoThumbBadge" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="ThumbImage" Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding HasCustomCrop}" Value="True">
+                                            <Setter TargetName="BtnCropItem" Property="Background" Value="#0B2545"/>
+                                            <Setter TargetName="BtnCropItem" Property="BorderBrush" Value="#CEA284"/>
+                                            <Setter TargetName="BtnCropItem" Property="Foreground" Value="#FFFFFF"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding FileExistsOnDisk}" Value="False">
+                                            <Setter TargetName="MissingFileAlert" Property="Visibility" Value="Visible"/>
+                                            <Setter TargetName="RowCardBorder" Property="BorderBrush" Value="#991B1B"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding IsBeingDragged}" Value="True">
+                                            <Setter TargetName="RowCardBorder" Property="Opacity" Value="0.35"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                            <Setter TargetName="RowCardBorder" Property="BorderBrush" Value="#014C97"/>
+                                            <Setter TargetName="RowCardBorder" Property="BorderThickness" Value="2.5"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding IsSelectedForBulkAction}" Value="True">
+                                            <Setter TargetName="RowCardBorder" Property="Background" Value="#EFF6FF"/>
+                                            <Setter TargetName="RowCardBorder" Property="BorderBrush" Value="#014C97"/>
+                                            <Setter TargetName="RowCardBorder" Property="BorderThickness" Value="2"/>
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding DataContext.IsBulkSelectionActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                            <Setter TargetName="RowCardBorder" Property="Cursor" Value="Hand"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Estado vacío -->
+                        <Border x:Name="EmptyListHint"
+                                Background="#F8FAFC"
+                                BorderBrush="#CBD5E1"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="24"
+                                Visibility="Collapsed"
+                                IsHitTestVisible="False">
+                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                <TextBlock Text="La lista de reproducción está vacía"
+                                           FontSize="14.5"
+                                           FontWeight="Bold"
+                                           Foreground="#0F172A"
+                                           HorizontalAlignment="Center"/>
+                                <TextBlock Text="Presione &quot;Agregar Archivos&quot; o arrastre archivos (.jpg, .jpeg, .png, .gif, .mp4) directamente a esta ventana."
+                                           FontSize="12"
+                                           Foreground="#475569"
+                                           Margin="0,6,0,0"
+                                           TextWrapping="Wrap"
+                                           TextAlignment="Center"
+                                           HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Insignia flotante discreta de guardado -->
+                        <Border x:Name="SavedToastBadge"
+                                Opacity="0"
+                                IsHitTestVisible="False"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Margin="0,0,12,8"
+                                Background="#FFFFFF"
+                                BorderBrush="#CEA284"
+                                BorderThickness="1.5"
+                                CornerRadius="4"
+                                Padding="10,5"
+                                Panel.ZIndex="20">
+                            <TextBlock Text="Cambios guardados"
+                                       Foreground="#014C97"
+                                       FontSize="11"
+                                       FontWeight="Bold"/>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Columna Derecha Compacta (225 px): Vista Previa en Vivo, Doble Transmisión y Disposición -->
+            <Border Grid.Column="2"
+                    Background="#FFFFFF"
+                    CornerRadius="6"
+                    BorderBrush="#CBD5E1"
+                    BorderThickness="1"
+                    Padding="9">
+                <ScrollViewer x:Name="SidebarScrollViewer"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              CanContentScroll="False"
+                              services:SmoothScrollHelper.IsEnabled="True">
+                    <StackPanel>
+                        <TextBlock Text="Vista Previa en Vivo"
+                                   FontSize="13"
+                                   FontWeight="Bold"
+                                   Foreground="#014C97"
+                                   Margin="0,0,0,6"/>
+
+                        <!-- Monitor en tiempo real proporcional 4:3 (196x147) -->
+                        <Border Width="200"
+                                Height="151"
+                                Background="#000000"
+                                BorderBrush="#014C97"
+                                BorderThickness="1.5"
+                                CornerRadius="4"
+                                HorizontalAlignment="Center">
+                            <Rectangle x:Name="LivePreviewRectangle"
+                                       Width="196"
+                                       Height="147">
+                                <Rectangle.Fill>
+                                    <VisualBrush x:Name="LivePreviewBrush" Stretch="Fill"/>
+                                </Rectangle.Fill>
+                            </Rectangle>
+                        </Border>
+
+                        <!-- Barra Interactiva de Zonas / Cambio Rápido de Captura en Vista Previa Dividida -->
+                        <Border Background="#0B2545"
+                                BorderBrush="#CEA284"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="3"
+                                Margin="0,6,0,0"
+                                Visibility="{Binding IsSplitLayout, Converter={StaticResource BoolToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="4"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Button x:Name="BtnPreviewZone1"
+                                        Grid.Column="0"
+                                        Background="#0B2545"
+                                        BorderBrush="Transparent"
+                                        BorderThickness="1"
+                                        Padding="4,3"
+                                        IsHitTestVisible="False"
+                                        Click="BtnPreviewZone1_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="3"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <TextBlock x:Name="TxtPreviewZone1"
+                                               Text="{Binding SplitZone1PreviewLabel}"
+                                               FontSize="9.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FFFFFF"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"/>
+                                </Button>
+
+                                <Button x:Name="BtnPreviewZone2"
+                                        Grid.Column="2"
+                                        Background="#0B2545"
+                                        BorderBrush="Transparent"
+                                        BorderThickness="1"
+                                        Padding="4,3"
+                                        IsHitTestVisible="False"
+                                        Click="BtnPreviewZone2_Click">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="3"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <TextBlock x:Name="TxtPreviewZone2"
+                                               Text="{Binding SplitZone2PreviewLabel}"
+                                               FontSize="9.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="#FFFFFF"
+                                               TextAlignment="Center"
+                                               TextWrapping="Wrap"/>
+                                </Button>
+                            </Grid>
+                        </Border>
+
+                        <!-- Controles Independientes de Transmisión Externa y Ocultado sin Pausar -->
+                        <StackPanel x:Name="ExternalCaptureControlPanel" Margin="0,7,0,0" Visibility="Collapsed">
+                            <Border x:Name="MinimizedWindowWarningBanner"
+                                    Background="#FEF2F2"
+                                    BorderBrush="#991B1B"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="7,5"
+                                    Margin="0,0,0,6"
+                                    Visibility="Collapsed">
+                                <TextBlock Text="Ventana minimizada por Windows: usa 'Ocultar Ventana' en lugar de minimizar para que el video no se congele"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           Foreground="#991B1B"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+
+                            <Border x:Name="Zone1CaptureCard"
+                                    Background="#EFF6FF"
+                                    BorderBrush="#014C97"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="7,5"
+                                    Margin="0,0,0,5"
+                                    Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtZone1CaptureLabel"
+                                               Text="Zona 1: Programa"
+                                               FontSize="10.5"
+                                               FontWeight="Bold"
+                                               Foreground="#0B2545"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,0,4"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="4"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="BtnToggleHideZone1"
+                                                Grid.Column="0"
+                                                Style="{StaticResource RowActionButtonStyle}"
+                                                Content="Ocultar Ventana"
+                                                Background="#FFFFFF"
+                                                Foreground="#014C97"
+                                                BorderBrush="#014C97"
+                                                Padding="6,4"
+                                                Click="BtnToggleHideZone1_Click"/>
+                                        <Button x:Name="BtnStopZone1"
+                                                Grid.Column="2"
+                                                Style="{StaticResource RowActionButtonStyle}"
+                                                Content="Detener"
+                                                Background="#991B1B"
+                                                Foreground="#FFFFFF"
+                                                BorderBrush="#991B1B"
+                                                Padding="8,4"
+                                                Click="BtnStopZone1_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="Zone2CaptureCard"
+                                    Background="#FFFBEB"
+                                    BorderBrush="#8B5E3C"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="7,5"
+                                    Margin="0,0,0,5"
+                                    Visibility="Collapsed">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtZone2CaptureLabel"
+                                               Text="Zona 2: Programa"
+                                               FontSize="10.5"
+                                               FontWeight="Bold"
+                                               Foreground="#0B2545"
+                                               TextTrimming="CharacterEllipsis"
+                                               Margin="0,0,0,4"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="4"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button x:Name="BtnToggleHideZone2"
+                                                Grid.Column="0"
+                                                Style="{StaticResource RowActionButtonStyle}"
+                                                Content="Ocultar Ventana"
+                                                Background="#FFFFFF"
+                                                Foreground="#014C97"
+                                                BorderBrush="#014C97"
+                                                Padding="6,4"
+                                                Click="BtnToggleHideZone2_Click"/>
+                                        <Button x:Name="BtnStopZone2"
+                                                Grid.Column="2"
+                                                Style="{StaticResource RowActionButtonStyle}"
+                                                Content="Detener"
+                                                Background="#991B1B"
+                                                Foreground="#FFFFFF"
+                                                BorderBrush="#991B1B"
+                                                Padding="8,4"
+                                                Click="BtnStopZone2_Click"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Button x:Name="BtnSwapExternalZones"
+                                    Style="{StaticResource RowActionButtonStyle}"
+                                    Content="Intercambiar Zona 1 y 2"
+                                    Background="#FFFFFF"
+                                    Foreground="#0B2545"
+                                    BorderBrush="#CEA284"
+                                    Padding="8,4"
+                                    HorizontalAlignment="Stretch"
+                                    Visibility="Collapsed"
+                                    Click="BtnSwapExternalZones_Click"/>
+                        </StackPanel>
+
+                        <!-- Información de Emisión Actual -->
+                        <Border Background="#F8FAFC"
+                                BorderBrush="#CBD5E1"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="8,7"
+                                Margin="0,8,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="TxtPreviewFileName"
+                                               Grid.Column="0"
+                                               Text="En proyección: —"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="#0F172A"
+                                               TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock x:Name="TxtPreviewPosition"
+                                               Grid.Column="1"
+                                               Text="#0/0"
+                                               FontSize="10.5"
+                                               FontWeight="SemiBold"
+                                               Foreground="#014C97"
+                                               Margin="4,0,0,0"/>
+                                </Grid>
+
+                                <TextBlock x:Name="TxtAppliedTransition"
+                                           Text="Transición: —"
+                                           FontSize="10.5"
+                                           Foreground="#475569"
+                                           Margin="0,3,0,5"
+                                           TextTrimming="CharacterEllipsis"/>
+
+                                <ProgressBar x:Name="PlaybackProgressBar"
+                                             Height="6"
+                                             Minimum="0"
+                                             Maximum="100"
+                                             Value="0"
+                                             Foreground="#014C97"
+                                             Background="#E2E8F0"/>
+
+                                <TextBlock x:Name="TxtCountdownTimer"
+                                           Text="Sin elementos en reproducción"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="#0F172A"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,5,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Controles Rápidos -->
+                        <Grid Margin="0,7,0,7">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button Grid.Column="0"
+                                    Style="{StaticResource InstitutionalButtonStyle}"
+                                    Content="Anterior"
+                                    Background="#FFFFFF"
+                                    Foreground="#0F172A"
+                                    BorderBrush="#CBD5E1"
+                                    FontSize="11.5"
+                                    Padding="6,5"
+                                    Click="BtnPrevious_Click"/>
+
+                            <Button Grid.Column="2"
+                                    Style="{StaticResource InstitutionalButtonStyle}"
+                                    Content="Siguiente"
+                                    Background="#FFFFFF"
+                                    Foreground="#0F172A"
+                                    BorderBrush="#CBD5E1"
+                                    FontSize="11.5"
+                                    Padding="6,5"
+                                    Click="BtnSkipNext_Click"/>
+                        </Grid>
+
+                        <!-- Disposición de Pantalla LED (Pantalla Completa / División 50/50) -->
+                        <TextBlock Text="Disposición de Pantalla LED:"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="#014C97"
+                                   Margin="0,2,0,3"/>
+                        <ComboBox x:Name="CmbLayoutMode"
+                                  Height="27"
+                                  FontSize="11"
+                                  VerticalContentAlignment="Center"
+                                  SelectedValuePath="Key"
+                                  DisplayMemberPath="Value"
+                                  SelectionChanged="CmbLayoutMode_SelectionChanged"
+                                  Margin="0,0,0,7"/>
+
+                        <!-- Selector de Velocidad de Transición -->
+                        <TextBlock Text="Velocidad de Transición:"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="#475569"
+                                   Margin="0,0,0,3"/>
+                        <ComboBox x:Name="CmbTransitionSpeed"
+                                  Height="27"
+                                  FontSize="11"
+                                  VerticalContentAlignment="Center"
+                                  SelectedValuePath="Key"
+                                  DisplayMemberPath="Value"
+                                  SelectionChanged="CmbTransitionSpeed_SelectionChanged"
+                                  Margin="0,0,0,7"/>
+
+                        <!-- CheckBox de Audio -->
+                        <CheckBox x:Name="ChkMuteVideos"
+                                  FontSize="11"
+                                  Foreground="#0F172A"
+                                  Margin="0,0,0,8"
+                                  Checked="ChkMuteVideos_Changed"
+                                  Unchecked="ChkMuteVideos_Changed">
+                            <TextBlock Text="Silenciar audio de videos (.mp4)" TextWrapping="Wrap"/>
+                        </CheckBox>
+
+                        <Button x:Name="BtnToggleDisplayWindow"
+                                Style="{StaticResource InstitutionalButtonStyle}"
+                                Content="Mostrar Ventana LED"
+                                Background="#014C97"
+                                Foreground="#FFFFFF"
+                                BorderBrush="#014C97"
+                                FontSize="11.5"
+                                Padding="8,6"
+                                HorizontalAlignment="Stretch"
+                                Click="BtnToggleDisplayWindow_Click"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- 4. PIE DE PÁGINA INSTITUCIONAL -->
+        <Border x:Name="FooterBar"
+                Grid.Row="3"
+                Background="#FFFFFF"
+                BorderBrush="#CEA284"
+                BorderThickness="0,1.5,0,0"
+                Padding="12,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Image x:Name="ImgFooterLogo"
+                       Grid.Column="0"
+                       Height="22"
+                       Stretch="Uniform"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       VerticalAlignment="Center"/>
+
+                <TextBlock Grid.Column="2"
+                           Text="Universidad de Santander — UDES | VIGILADA MINEDUCACIÓN | SNIES 2832"
+                           FontSize="11"
+                           FontWeight="SemiBold"
+                           Foreground="#475569"
+                           HorizontalAlignment="Right"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- 5. OVERLAY FLOTANTE DE ARRASTRE (DRAG GHOST) -->
+        <Canvas x:Name="DragGhostCanvas"
+                Grid.Row="0"
+                Grid.RowSpan="4"
+                Panel.ZIndex="999"
+                IsHitTestVisible="False"
+                Visibility="Collapsed">
+            <Border x:Name="DragGhostBorder"
+                    Opacity="0.92"
+                    Background="#FFFFFF"
+                    BorderBrush="#014C97"
+                    BorderThickness="2"
+                    CornerRadius="6"
+                    Padding="9,6"
+                    IsHitTestVisible="False">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path Data="M2,2 H4 V4 H2 Z M7,2 H9 V4 H7 Z M2,5.5 H4 V7.5 H2 Z M7,5.5 H9 V7.5 H7 Z M2,9 H4 V11 H2 Z M7,9 H9 V11 H7 Z"
+                          Width="11"
+                          Height="11"
+                          Stretch="Uniform"
+                          Fill="#014C97"
+                          VerticalAlignment="Center"
+                          Margin="0,0,7,0"/>
+                    <Border Width="40"
+                            Height="30"
+                            Background="#0B2545"
+                            BorderBrush="#CBD5E1"
+                            BorderThickness="1"
+                            CornerRadius="3"
+                            Margin="0,0,8,0"
+                            ClipToBounds="True">
+                        <Grid>
+                            <Image x:Name="DragGhostImage" Stretch="UniformToFill"/>
+                            <Border x:Name="DragGhostVideoBadge"
+                                    Background="#0B2545"
+                                    Visibility="Collapsed">
+                                <TextBlock Text="MP4"
+                                           Foreground="#CEA284"
+                                           FontWeight="Bold"
+                                           FontSize="9"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" MaxWidth="220">
+                        <TextBlock x:Name="DragGhostTitle"
+                                   Text="Archivo"
+                                   FontWeight="Bold"
+                                   FontSize="11.5"
+                                   Foreground="#0F172A"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Suelte sobre otra fila para reordenar"
+                                   FontSize="10"
+                                   Foreground="#014C97"
+                                   FontWeight="SemiBold"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Canvas>
+    </Grid>
+</Window>

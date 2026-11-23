@@ -1,0 +1,7 @@
+-- ============================================================================
+-- TRAMO 1.0 - PEDIDO 1.2: Corrección de ClipToBounds, Vista Previa en Vivo y Autoguardado
+-- ARCHIVO: C:\Dev\UDES Pantalla\Tramos\Tramo-1.0-MVP-Ejecutable\sql\sql-1.2.sql
+-- ============================================================================
+-- NOTA: No se requieren cambios de esquema SQL en este pedido (1.2).
+-- El archivo C:\Dev\UDES Pantalla\schema.sql permanece intacto (SOLO LECTURA).
+-- ============================================================================

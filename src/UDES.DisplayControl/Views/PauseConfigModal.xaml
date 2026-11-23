@@ -1,0 +1,185 @@
+<Window x:Class="UDES.DisplayControl.Views.PauseConfigModal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Configurar Fondo de Pausa"
+        Width="500"
+        SizeToContent="Height"
+        FontFamily="Open Sans, Segoe UI"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F8FAFC">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="#014C97"
+                BorderBrush="#CEA284"
+                BorderThickness="0,0,0,3"
+                Padding="20,12">
+            <StackPanel>
+                <TextBlock Text="Configurar Fondo de Pausa"
+                           FontSize="15.5"
+                           FontWeight="Bold"
+                           Foreground="#FFFFFF"/>
+                <TextBlock Text="Personalice la imagen o GIF proyectado durante el modo pausa, o mantenga la pantalla negra pura."
+                           FontSize="11.5"
+                           Foreground="#E2E8F0"
+                           TextWrapping="Wrap"
+                           Margin="0,2,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      CanContentScroll="False"
+                      PreviewMouseWheel="ModalScrollViewer_PreviewMouseWheel">
+            <Border Margin="16" Background="#FFFFFF" CornerRadius="6" BorderBrush="#CBD5E1" BorderThickness="1" Padding="18">
+            <StackPanel>
+                <!-- 1. Archivo de Fondo de Pausa -->
+                <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="1. Archivo de Fondo de Pausa"
+                                   FontSize="13"
+                                   FontWeight="Bold"
+                                   Foreground="#014C97"
+                                   Margin="0,0,0,8"/>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="96"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0"
+                                    Width="96"
+                                    Height="72"
+                                    Background="#000000"
+                                    BorderBrush="#CBD5E1"
+                                    BorderThickness="1.5"
+                                    CornerRadius="4"
+                                    ClipToBounds="True">
+                                <Grid Background="#000000">
+                                    <StackPanel x:Name="TxtDefaultPauseThumb"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+                                        <TextBlock Text="#000000"
+                                                   Foreground="#94A3B8"
+                                                   FontWeight="Bold"
+                                                   FontSize="10"
+                                                   TextAlignment="Center"
+                                                   HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                    <Image x:Name="ImgPausePreview"
+                                           Stretch="Uniform"
+                                           RenderOptions.BitmapScalingMode="HighQuality"
+                                           Visibility="Collapsed"/>
+                                </Grid>
+                            </Border>
+
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock Text="Archivo actual:"
+                                           FontSize="11"
+                                           Foreground="#475569"/>
+                                <TextBlock x:Name="TxtCurrentPauseFile"
+                                           Text="Pantalla Negra Pura (#000000)"
+                                           FontSize="12.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#0F172A"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,2,0,8"/>
+
+                                <Button Content="Seleccionar Imagen o GIF (.jpg, .png, .gif)"
+                                        Height="30"
+                                        Background="#014C97"
+                                        Foreground="#FFFFFF"
+                                        BorderBrush="#014C97"
+                                        BorderThickness="1"
+                                        FontSize="11.5"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Click="BtnSelectPauseFile_Click"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Button Content="Restaurar Pantalla Negra Pura (#000000)"
+                                Height="28"
+                                Background="#FFFFFF"
+                                Foreground="#0F172A"
+                                BorderBrush="#CBD5E1"
+                                BorderThickness="1"
+                                FontSize="11.5"
+                                Cursor="Hand"
+                                Click="BtnRestoreDefaultPause_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 2. Encuadre del Fondo de Pausa -->
+                <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="2. Encuadre del Fondo de Pausa"
+                                   FontSize="13"
+                                   FontWeight="Bold"
+                                   Foreground="#014C97"
+                                   Margin="0,0,0,6"/>
+                        <TextBlock Text="Controla cómo se ajusta la imagen o GIF de pausa en el lienzo LED:"
+                                   FontSize="11.5"
+                                   Foreground="#475569"
+                                   Margin="0,0,0,6"/>
+                        <ComboBox x:Name="CmbPauseStretch"
+                                  Height="32"
+                                  FontSize="12"
+                                  VerticalContentAlignment="Center"
+                                  SelectedValuePath="Key"
+                                  DisplayMemberPath="Value"
+                                  SelectionChanged="CmbPauseStretch_SelectionChanged"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <!-- Barra de Botones Fija -->
+        <Border Grid.Row="2"
+                Background="#FFFFFF"
+                BorderBrush="#CBD5E1"
+                BorderThickness="0,1,0,0"
+                Padding="16,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Grid.Column="1"
+                        Content="Cancelar"
+                        Padding="14,7"
+                        Margin="0,0,8,0"
+                        Background="#FFFFFF"
+                        Foreground="#475569"
+                        BorderBrush="#CBD5E1"
+                        BorderThickness="1"
+                        Cursor="Hand"
+                        Click="BtnCancel_Click"/>
+
+                <Button Grid.Column="2"
+                        Content="Guardar Cambios"
+                        Padding="18,7"
+                        Background="#014C97"
+                        Foreground="#FFFFFF"
+                        FontWeight="SemiBold"
+                        BorderBrush="#014C97"
+                        BorderThickness="1"
+                        Cursor="Hand"
+                        Click="BtnSave_Click"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

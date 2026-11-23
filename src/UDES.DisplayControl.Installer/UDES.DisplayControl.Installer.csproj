@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>UDES.DisplayControl.Installer</AssemblyName>
+    <RootNamespace>UDES.DisplayControl.Installer</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>..\UDES.DisplayControl\Assets\app_icon.ico</ApplicationIcon>
+    <Product>UDES Display Control — Asistente de Instalación</Product>
+    <Company>Universidad de Santander (UDES) — CC-Q</Company>
+    <Authors>Andrés Felipe Castilla Caselles — CC-Q</Authors>
+    <Copyright>Andrés Felipe Castilla Caselles | Ingeniería en Ciencias de la Computación e Inteligencia Artificial (UDES) | CC-Q</Copyright>
+    <Description>Asistente de Instalación Paso a Paso para UDES Display Control — Universidad de Santander (UDES)</Description>
+    <PublishSingleFile>true</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="AppPayload.zip" LogicalName="AppPayload.zip" Condition="Exists('AppPayload.zip')" />
+    <EmbeddedResource Include="..\UDES.DisplayControl\Assets\app_icon.ico" LogicalName="app_icon.ico" Condition="Exists('..\UDES.DisplayControl\Assets\app_icon.ico')" />
+    <Resource Include="..\UDES.DisplayControl\Assets\escudo_udes.png" Link="Assets\escudo_udes.png" Condition="Exists('..\UDES.DisplayControl\Assets\escudo_udes.png')" />
+    <Resource Include="..\UDES.DisplayControl\Assets\logo_udes_blanco.png" Link="Assets\logo_udes_blanco.png" Condition="Exists('..\UDES.DisplayControl\Assets\logo_udes_blanco.png')" />
+    <Resource Include="..\UDES.DisplayControl\Assets\logo_udes_color.png" Link="Assets\logo_udes_color.png" Condition="Exists('..\UDES.DisplayControl\Assets\logo_udes_color.png')" />
+  </ItemGroup>
+
+  <Target Name="EnsureInstallerBrandIcon" BeforeTargets="BeforeBuild;AssignTargetPaths;BeforeResolveReferences;PrepareResources">
+    <Exec Command="&quot;$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\..\UDES.DisplayControl\Assets\Extract-BrandAssets.ps1&quot; -OutputDir &quot;$(MSBuildProjectDirectory)\..\UDES.DisplayControl\Assets&quot;"
+          Condition="!Exists('$(MSBuildProjectDirectory)\..\UDES.DisplayControl\Assets\app_icon.ico') And Exists('$(MSBuildProjectDirectory)\..\UDES.DisplayControl\Assets\Extract-BrandAssets.ps1')"
+          ContinueOnError="true" />
+  </Target>
+
+</Project>

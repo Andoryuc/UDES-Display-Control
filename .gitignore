@@ -1,0 +1,44 @@
+# Compilación .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.pdb
+*.nupkg
+*.snupkg
+TestResults/
+
+# Releases y empaquetados locales pesados
+releases/
+Ejecutable/
+Instalador/
+src/UDES.DisplayControl.Installer/AppPayload.zip
+AppPayload.zip
+*.exe
+*.zip
+
+# Datos locales de prueba y ejecución
+*.db
+*.db-shm
+*.db-wal
+playlist_config.json
+error_log.txt
+Media/
+
+# Videos pesados accidentales
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Sistema operativo e IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+.vscode/

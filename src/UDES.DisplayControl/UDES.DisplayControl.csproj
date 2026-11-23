@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>UDES.DisplayControl</AssemblyName>
+    <RootNamespace>UDES.DisplayControl</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\app_icon.ico</ApplicationIcon>
+    <Product>UDES Display Control</Product>
+    <Company>Universidad de Santander (UDES) — CC-Q</Company>
+    <Authors>Andrés Felipe Castilla Caselles — CC-Q</Authors>
+    <Copyright>Andrés Felipe Castilla Caselles | Ingeniería en Ciencias de la Computación e Inteligencia Artificial (UDES) | CC-Q</Copyright>
+    <Description>Sistema de Gestión y Transmisión Continua para Pantalla LED Gigante — Universidad de Santander (UDES)</Description>
+    <PublishSingleFile>false</PublishSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\*.png" />
+    <Resource Include="Assets\*.ico" />
+    <None Include="Assets\Extract-BrandAssets.ps1">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <Target Name="EnsureOfficialUdesBrandAssets" BeforeTargets="BeforeBuild;AssignTargetPaths;BeforeResolveReferences;PrepareResources">
+    <Exec Command="&quot;$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)\Assets\Extract-BrandAssets.ps1&quot; -OutputDir &quot;$(MSBuildProjectDirectory)\Assets&quot; -AppOutputDir &quot;$([System.String]::Copy('$(OutDir)').TrimEnd('\'))&quot;"
+          Condition="!Exists('$(MSBuildProjectDirectory)\Assets\logo_udes_color.png') Or !Exists('$(MSBuildProjectDirectory)\Assets\logo_udes_blanco.png') Or !Exists('$(MSBuildProjectDirectory)\Assets\escudo_udes.png') Or !Exists('$(MSBuildProjectDirectory)\Assets\app_icon.ico')"
+          ContinueOnError="true" />
+    <ItemGroup>
+      <Resource Include="Assets\*.png" Exclude="@(Resource)" />
+      <Resource Include="Assets\*.ico" Exclude="@(Resource)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

@@ -1,0 +1,9 @@
+-- ============================================================================
+-- TRAMO 1.0 - PEDIDO 1.1: Blindaje de Arranque WPF y Corrección de Cierre Silencioso
+-- ARCHIVO: C:\Dev\UDES Pantalla\Tramos\Tramo-1.0-MVP-Ejecutable\sql\sql-1.1.sql
+-- ============================================================================
+-- NOTA: No se requieren cambios de esquema SQL en este pedido (1.1).
+-- El esquema base en C:\Dev\UDES Pantalla\schema.sql permanece intacto (SOLO LECTURA)
+-- y sus sentencias DDL + semilla inicial están embebidas de forma autónoma
+-- dentro de DatabaseService.cs usando CREATE TABLE IF NOT EXISTS.
+-- ============================================================================
